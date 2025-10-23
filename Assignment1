@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Pricing Strategy Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Deep Indigo and Citrus (bg-indigo-50, text-slate-800, accent-indigo-600, highlight-yellow-400) -->
+    <!-- Application Structure Plan: The PDF's structure is repetitive and poorly organized. This SPA adopts a thematic, user-centric flow: 1) Home (Intro), 2) Core Models (synthesizing 4 overlapping sections of the PDF into one interactive tabbed view), 3) Strategies (common tactics), 4) Value & Segmentation (deep dive on the key theme), 5) External Factors (market/legal). This structure guides the user from the "what" to the "how" and "why," using interactive tabs, toggles, and layouts to make the dense information digestible and solve the report's organizational flaws. -->
+    <!-- Visualization & Content Choices:
+        - Report Info: Core pricing types (Cost, Value, Demand, Competition) - scattered across 4+ sections. -> Goal: Compare/Organize. -> Viz: Interactive Tabs. -> Interaction: Click tab to show/hide content. -> Justification: Synthesizes repetitive info into one clean, user-controlled component. -> Method: HTML/JS.
+        - Report Info: Price Elasticity (Page 2-3). -> Goal: Compare/Change. -> Viz: Line Chart. -> Interaction: Toggle button (Elastic vs. Inelastic). -> Justification: Visually demonstrates the core concept far better than text alone. -> Library: Chart.js (Canvas).
+        - Report Info: Role of Value tree (Page 12). -> Goal: Organize. -> Viz: HTML/CSS Flexbox tree. -> Interaction: Static view. -> Justification: Recreates the report's diagram without using forbidden SVG. -> Method: HTML/Tailwind.
+        - Report Info: VMS 6-Step Process (Page 13-14). -> Goal: Organize/Inform. -> Viz: Numbered list/stepper. -> Interaction: Static view. -> Justification: Cleans up the report's table into a clear process flow. -> Method: HTML/Tailwind.
+        - Report Info: Philippine Laws (Page 3). -> Goal: Inform. -> Viz: Styled list. -> Interaction: Static view. -> Justification: Makes the legal text scannable and organized. -> Method: HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #eeedff; /* Light Lavender/Indigo-50 for a vibrant background */
+            color: #1e293b; /* slate-800 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active-nav,
+        .nav-link:hover {
+            border-bottom-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5; /* indigo-600 */
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-button.active-tab {
+            border-bottom-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5; /* indigo-600 */
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active-tab-content {
+            display: block;
+        }
+        .content-section {
+            padding-top: 80px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/90 backdrop-blur-md shadow-lg fixed top-0 left-0 right-0 z-50">
+        <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- University Title and Navigation -->
+                <div class="flex items-center space-x-3">
+                    <!-- Removed problematic IMG tag from header; keeping placeholder in main content -->
+                    <span class="text-xl font-bold text-indigo-700">Pricing Strategy Lesson</span>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#home" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-700">Home</a>
+                        <a href="#models" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-700">Core Models</a>
+                        <a href="#strategies" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-700">Key Strategies</a>
+                        <a href="#value" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-700">Value & Segmentation</a>
+                        <a href="#factors" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-700">External Factors</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <select id="mobile-nav" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="#home">Home</option>
+                        <option value="#models">Core Models</option>
+                        <option value="#strategies">Key Strategies</option>
+                        <option value="#value">Value & Segmentation</option>
+                        <option value="#factors">External Factors</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <section id="home" class="content-section min-h-[calc(100vh-64px)] flex items-center">
+            <div class="py-16">
+                
+                <!-- NEW LOGO SECTION -->
+                <div class="flex justify-center mb-6">
+                     <!-- Reliable Placeholder styled to resemble the PUP logo colors -->
+                    <img src="https://placehold.co/150x50/7f1d1d/facc15?text=PUP+Logo" alt="Polytechnic University of the Philippines Logo Placeholder" class="h-12 w-auto">
+                </div>
+                
+                <h1 class="text-4xl md:text-5xl font-bold text-indigo-700 mb-4 text-center">What is Strategic Pricing?</h1>
+                
+                <!-- Submission Details Card -->
+                <div class="bg-yellow-50 p-6 rounded-xl shadow-inner border-2 border-yellow-300 mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-slate-800">
+                        <div>
+                            <p class="text-sm font-semibold text-indigo-700 mb-1">Submitted by:</p>
+                            <p class="text-lg font-bold">ROSELLE D. BUGAL</p>
+                            <p class="text-base text-slate-600">BSBAMMOUMN 2-D</p>
+                        </div>
+                        <div class="md:border-l md:border-yellow-400 md:pl-6">
+                            <p class="text-sm font-semibold text-indigo-700 mb-1">Submitted To:</p>
+                            <p class="text-lg font-bold">Mr. Rayan C. Soriano, MC, MBA</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Submission Details Card -->
+                
+                <p class="text-lg text-slate-700 mb-6">This application explores the fundamentals of strategic pricing, converting a standard lesson into an interactive experience. Strategic pricing is a management approach that involves setting prices for products or services in a way that aligns with a company's overall business objectives and long-term goals. It goes beyond simply determining a price based on cost or market demand; instead, it considers various factors and employs a deliberate, forward-looking approach to pricing.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200 col-span-1">
+                        <h3 class="text-2xl font-semibold text-indigo-600 mb-3">The Role of "Optimizing"</h3>
+                        <p class="text-slate-700">"Optimizing" refers to finding the most effective pricing strategy and tactics to maximize a company's profits, market share, or other business objectives. It involves a combination of data analysis, market research, and ongoing adaptation to ensure that prices are set in a way that maximizes profitability and competitiveness.</p>
+                    </div>
+                    <div class="bg-indigo-100 p-6 rounded-xl shadow-xl border border-indigo-200 flex flex-col justify-center items-center col-span-1">
+                         <!-- Image for Optimizing (Target/Goal) -->
+                         <img src="https://placehold.co/300x150/4F46E5/FFFFFF?text=OPTIMIZING+GOAL" alt="Diagram showing a target symbolizing optimization" class="rounded-lg shadow-md mb-3">
+                         <p class="text-sm text-indigo-700 text-center font-medium">Maximize Profit & Market Share</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200 col-span-1">
+                        <h3 class="text-2xl font-semibold text-indigo-600 mb-3">Why It Matters</h3>
+                        <p class="text-slate-700">A winning pricing strategy is crucial for success. It helps to:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1 text-slate-700">
+                            <li>Convince your audience to purchase.</li>
+                            <li>Portray value in your brand.</li>
+                            <li>Give customers confidence in your service or product.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="models" class="content-section py-16">
+            <h2 class="text-3xl font-bold text-indigo-700 mb-4">Core Pricing Models</h2>
+            <p class="text-lg text-slate-700 mb-8">The lesson introduces several pricing models, policies, and structures. We've synthesized them into the four primary models that form the basis of most pricing decisions. Use the tabs below to explore each one.</p>
+            
+            <div class="mb-6 border-b border-slate-300">
+                <nav class="flex flex-wrap -mb-px space-x-6" aria-label="Tabs">
+                    <button class="tab-button active-tab whitespace-nowrap py-4 px-1 text-base font-medium" data-tab="cost">Cost-Based</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 text-base font-medium" data-tab="value">Value-Based</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 text-base font-medium" data-tab="demand">Demand-Based</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 text-base font-medium" data-tab="competition">Competition-Based</button>
+                </nav>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200 min-h-[400px]">
+                <div id="cost" class="tab-content active-tab-content grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+                    <div class="md:col-span-2">
+                        <h3 class="text-2xl font-semibold text-slate-800 mb-3">Cost-Based Pricing</h3>
+                        <p class="text-slate-700 mb-4">This is the practice of setting prices based on the cost of the goods or services being sold. A profit percentage or fixed profit figure is added to the cost of an item, which results in the price at which it will be sold. It's the easiest way to price a product.</p>
+                        <div class="bg-slate-100 p-4 rounded-md">
+                            <p class="text-lg font-medium text-slate-800">Common Formulas:</p>
+                            <p class="mt-2 font-mono text-slate-700"><code>Unit Cost = Variable Cost + Fixed Costs</code></p>
+                            <p class="mt-1 font-mono text-slate-700"><code>Selling Price = Total Cost of Product + Profit Margin</code></p>
+                            <p class="mt-1 font-mono text-slate-700"><code>Cost-Plus Price = COST + MARKUP %</code></p>
+                        </div>
+                    </div>
+                    <div class="md:col-span-1 flex justify-center items-start pt-4">
+                        <!-- Image for Cost-Based (Calculator) -->
+                        <img src="https://placehold.co/200x200/4F46E5/FFFFFF?text=COST%2B%20%28CALC%29" alt="Image of a calculator symbolizing cost calculation" class="rounded-full shadow-lg border-4 border-indigo-200">
+                    </div>
+                </div>
+
+                <div id="value" class="tab-content grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+                    <div class="md:col-span-2">
+                        <h3 class="text-2xl font-semibold text-slate-800 mb-3">Value-Based Pricing</h3>
+                        <p class="text-slate-700 mb-4">This policy sets prices based on the **perceived value** that a product or service delivers to customers, rather than solely on costs. It focuses on what customers are willing to pay based on benefits and features.</p>
+                        <p class="text-slate-700 mb-4"><strong>Example:</strong> A luxury car manufacturer prices its vehicles higher than competitors due to their superior craftsmanship, features, and brand prestige.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="text-lg font-semibold text-green-600 mb-2">Pros</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700">
+                                    <li>Fair price for the customer.</li>
+                                    <li>Accounts for added value and differentiation.</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-red-600 mb-2">Cons</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700">
+                                    <li>Hard to calculate perceived value.</li>
+                                    <li>Strongly depends on branding and marketing.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-1 flex justify-center items-start pt-4">
+                        <!-- Image for Value-Based (Premium) -->
+                        <img src="https://placehold.co/200x200/FACC15/4F46E5?text=PERCEIVED+VALUE" alt="Image of a stylized diamond or premium product" class="rounded-xl shadow-lg border-4 border-yellow-300">
+                    </div>
+                </div>
+
+                <div id="demand" class="tab-content">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-3">Demand-Based Pricing</h3>
+                    <p class="text-slate-700 mb-4">This policy maximizes profit by responding to the various consumer behaviors found in markets. Prices are adjusted based on factors like demand, time of day, inventory levels, or customer behavior (also known as Dynamic Pricing).</p>
+                    <p class="text-slate-700 mb-4"><strong>Example:</strong> A ride-sharing service uses demand-based pricing to adjust fares based on location, time of day, traffic conditions, and the availability of drivers.</p>
+                    <p class="text-slate-700">This model is heavily influenced by **Price Elasticity of Demand**, which we explore in the "External Factors" section.</p>
+                </div>
+
+                <div id="competition" class="tab-content">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-3">Competition-Based Pricing</h3>
+                    <p class="text-slate-700 mb-4">With this policy, a company sets its prices by determining what other companies competing in the market charge. A company begins by identifying its present competitors and benchmarking against their prices.</p>
+                    <p class="text-slate-700 mb-4">Prices may be set at, below, or above the prevailing market rates, depending on the company's strategic goals.</p>
+                    <p class="text-slate-700"><strong>Example:</strong> A new smartphone manufacturer prices its latest model slightly lower than established competitors with similar specifications to gain market share.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="strategies" class="content-section py-16">
+            <h2 class="text-3xl font-bold text-indigo-700 mb-4">Key Pricing Strategies & Tactics</h2>
+            <p class="text-lg text-slate-700 mb-8">Beyond the core models, specific strategies are used for different situations, such as launching a new product or influencing customer psychology. Here are some of the most common tactics mentioned in the lesson.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200">
+                    <h3 class="text-xl font-semibold text-indigo-600 mb-2">Penetration Pricing</h3>
+                    <p class="text-slate-700">Keeping the price of a new product relatively low to cover just manufacturing costs and earn minimal profit. This helps it penetrate the market easily and quickly gain sales and popularity.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200">
+                    <h3 class="text-xl font-semibold text-indigo-600 mb-2">Skimming Pricing</h3>
+                    <p class="text-slate-700">Setting a high price for a new product, targeting those who are actually interested in buying it. This strategy ensures the organization earns
+                        huge profits from these early adopters before lowering the price.</p>
+                </div>
+                 <!-- Image for Psychological Pricing -->
+                <div class="bg-yellow-100 p-6 rounded-xl shadow-xl border border-yellow-300 flex flex-col justify-center items-center">
+                    <h3 class="text-xl font-semibold text-indigo-600 mb-2">Psychological Pricing</h3>
+                    <img src="https://placehold.co/150x100/FACC15/4F46E5?text=%E2%82%B199.99" alt="Image showing a price tag with the price 99.99" class="rounded-lg shadow-md mb-2">
+                    <p class="text-slate-700 text-center text-sm">Prices ending in 5, 7, or 9 make the item seem like a better deal.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200">
+                    <h3 class="text-xl font-semibold text-indigo-600 mb-2">Premium Pricing</h3>
+                    <p class="text-slate-700">Using a high price as a defining criterion for quality and exclusivity. This works in segments where a strong competitive advantage exists. (e.g., Porsche, Louis Vuitton).</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200 col-span-2">
+                    <h3 class="text-xl font-semibold text-indigo-600 mb-2">Anchor Pricing</h3>
+                    <p class="text-slate-700">Listing both a discounted price and the original price to establish the savings a consumer could gain. This "anchor" (the original price) makes the discounted price more attractive.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200 col-span-2">
+                    <h3 class="text-xl font-semibold text-indigo-600 mb-2">Bundle Pricing</h3>
+                    <p class="text-slate-700">Combining multiple products or services into a single package and offering them at a discounted price compared to purchasing each item separately.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="value" class="content-section py-16">
+            <h2 class="text-3xl font-bold text-indigo-700 mb-4">Deep Dive: The Role of Value</h2>
+            <p class="text-lg text-slate-700 mb-8">Value is a fundamental concept in pricing. A successful strategy depends on understanding, communicating, and capturing the perceived value of your offering. This section explores how value is broken down and used to segment a market.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4">The Breakdown of Value</h3>
+                    <p class="text-slate-700 mb-4">Value can be broken down into components. This structure helps a business identify exactly where it's creating (or failing to create) value for its customers.</p>
+                    <div class="space-y-4">
+                        <div class="border border-indigo-600 bg-indigo-50 p-3 rounded-md">
+                            <h4 class="font-bold text-indigo-800">ROLE OF VALUE IN PRICING</h4>
+                        </div>
+                        <div class="flex space-x-4">
+                            <div class="flex-1 border border-slate-400 p-3 rounded-md text-center">
+                                <p class="font-semibold text-slate-700">Use Value</p>
+                            </div>
+                            <div class="flex-1 border border-slate-400 bg-slate-100 p-3 rounded-md">
+                                <p class="font-semibold text-slate-700 text-center mb-2">Economic Value</p>
+                                <div class="flex space-x-2">
+                                    <div class="flex-1 border border-slate-400 p-2 rounded-md bg-white text-center">
+                                        <p class="text-slate-700">Reference Value</p>
+                                    </div>
+                                    <div class="flex-1 border border-slate-400 p-2 rounded-md bg-white">
+                                        <p class="text-slate-700 text-center mb-2">Differentiation Value</p>
+                                        <div class="space-y-1">
+                                            <div class="border border-slate-300 p-1 rounded-md bg-slate-50 text-center">
+                                                <p class="text-sm text-slate-600">Monetary</p>
+                                            </div>
+                                            <div class="border border-slate-300 p-1 rounded-md bg-slate-50 text-center">
+                                                <p class="text-sm text-slate-600">Psychological</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4">Value-Based Market Segmentation</h3>
+                    <p class="text-slate-700 mb-4">This is the division of consumer markets into distinct customer groups, evaluating them in terms of the revenue they generate and the costs of establishing and maintaining relationships with them.</p>
+                    <div class="flex justify-center items-center my-4">
+                         <!-- Image for Market Segmentation -->
+                         <img src="https://placehold.co/250x150/4F46E5/FACC15?text=MARKET+SEGMENTS" alt="Abstract chart showing a market divided into four segments" class="rounded-lg shadow-md border-2 border-indigo-400">
+                    </div>
+                    <p class="text-slate-700 mb-4">It allows businesses to better understand the diverse value expectations of their customers and tailor marketing and pricing accordingly.</p>
+                    <h4 class="text-lg font-semibold text-slate-800 mb-3">6-Step Segmentation Process</h4>
+                    <ol class="relative border-l border-indigo-700 space-y-6 ml-3">
+                        <li class="ml-6">
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-yellow-400 rounded-full -left-3 ring-8 ring-white">1</span>
+                            <h5 class="font-medium text-slate-800">Determine basic segmentation criteria.</h5>
+                        </li>
+                        <li class="ml-6">
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-yellow-400 rounded-full -left-3 ring-8 ring-white">2</span>
+                            <h5 class="font-medium text-slate-800">Identify discriminating price drivers.</h5>
+                        </li>
+                        <li class="ml-6">
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-yellow-400 rounded-full -left-3 ring-8 ring-white">3</span>
+                            <h5 class="font-medium text-slate-800">Determine operational constraints and advantages.</h5>
+                        </li>
+                        <li class="ml-6">
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-yellow-400 rounded-full -left-3 ring-8 ring-white">4</span>
+                            <h5 class="font-medium text-slate-800">Create primary and secondary segments.</h5>
+                        </li>
+                        <li class="ml-6">
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-yellow-400 rounded-full -left-3 ring-8 ring-white">5</span>
+                            <h5 class="font-medium text-slate-800">Create detailed segment descriptions.</h5>
+                        </li>
+                        <li class="ml-6">
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-yellow-400 rounded-full -left-3 ring-8 ring-white">6</span>
+                            <h5 class="font-medium text-slate-800">Develop segment metrics and fences.</h5>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <section id="factors" class="content-section py-16">
+            <h2 class="text-3xl font-bold text-indigo-700 mb-4">External Factors Influencing Price</h2>
+            <p class="text-lg text-slate-700 mb-8">Pricing decisions don't happen in a vacuum. They are constrained by market forces (like demand elasticity) and legal regulations (like national price acts).</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4">Price Elasticity of Demand</h3>
+                    <p class="text-slate-700 mb-4">This measures how much the quantity demanded of a product changes when its price changes. Economists use it to understand how supply and demand change.</p>
+                    <ul class="mb-4 space-y-2">
+                        <li><strong class="text-indigo-700">Elastic:</strong> A price change causes a <span class="font-bold">substantial</span> change in demand. (e.g., cookies, luxury autos).</li>
+                        <li><strong class="text-red-600">Inelastic:</strong> A price change causes <span class="font-bold">little to no</span> change in demand. (e.g., gasoline, milk, medicine).</li>
+                    </ul>
+                    <button id="toggleElasticity" class="mb-4 w-full bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition-colors">
+                        Show Inelastic Demand
+                    </button>
+                    <div class="chart-container">
+                        <canvas id="elasticityChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-xl border border-slate-200">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4">Pricing Practices in the Philippines</h3>
+                    <p class="text-slate-700 mb-4">In the Philippines, pricing is not just a business decision; it is governed by laws and regulations to protect consumer welfare and ensure fair competition.</p>
+                    
+                    <div class="flex justify-center items-center my-4">
+                        <!-- Image for Philippine Law/Ethics -->
+                        <img src="https://placehold.co/180x180/4F46E5/FACC15?text=LAWS+%26+ETHICS" alt="Image of a scale of justice symbolizing law and ethics" class="rounded-full shadow-lg border-4 border-indigo-400">
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="text-lg font-semibold text-indigo-600">1. Laws</h4>
+                            <p class="text-slate-700 mb-2">The legislative branch enacted several laws concerning consumer welfare and pricing:</p>
+                            <ul class="list-disc list-inside space-y-1 text-slate-700 pl-4">
+                                <li><strong>Republic Act No. 7581:</strong> The Price Act</li>
+                                <li><strong>Republic Act No. 7394:</strong> The Consumer Act of the Philippines</li>
+                                <li><strong>Republic Act No. 10667:</strong> The Philippine Competition Act (PCA)</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-lg font-semibold text-indigo-600">2. Regulations</h4>
+                            <p class="text-slate-700">Government agencies like the **Department of Trade and Industry (DTI)** and the FDA enforce these laws. The DTI updates **Suggested Retail Prices (SRPs)** for essential necessities and core commodities.</p>
+                        </div>
+
+                        <div>
+                            <h4 class="text-lg font-semibold text-indigo-600">3. Ethics</h4>
+                            <p class="text-slate-700">Businesses must employ ethical pricing tactics. Unfair pricing can lead to public outrage and loss of sales. Companies must recognize and avoid ethical issues that obstruct fair pricing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="py-8 mt-16 bg-slate-200 border-t border-slate-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-slate-600">An interactive web application based on "Pricing Strategy Lesson 1."</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const elasticityData = {
+                elastic: {
+                    label: 'Elastic Demand (e.g., Cookies)',
+                    data: [{x: 10, y: 2}, {x: 8, y: 10}],
+                    borderColor: '#f97316', /* Orange-600 */
+                    backgroundColor: '#f9731640',
+                },
+                inelastic: {
+                    label: 'Inelastic Demand (e.g., Gasoline)',
+                    data: [{x: 10, y: 2}, {x: 8, y: 3}],
+                    borderColor: '#ef4444', /* Red-500 */
+                    backgroundColor: '#ef444440',
+                }
+            };
+
+            let currentElasticityState = 'elastic';
+            let elasticityChartInstance = null;
+            
+            const elasticityChartCanvas = document.getElementById('elasticityChart');
+            const toggleElasticityButton = document.getElementById('toggleElasticity');
+            
+            function initElasticityChart() {
+                const ctx = elasticityChartCanvas.getContext('2d');
+                const initialData = elasticityData[currentElasticityState];
+
+                elasticityChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [{
+                            label: initialData.label,
+                            data: initialData.data,
+                            fill: false,
+                            borderColor: initialData.borderColor,
+                            backgroundColor: initialData.backgroundColor,
+                            tension: 0.1,
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointBackgroundColor: initialData.borderColor,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                position: 'bottom',
+                                title: {
+                                    display: true,
+                                    text: 'Price (in Pesos)',
+                                    font: { size: 14 }
+                                },
+                                reverse: true,
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Quantity Demanded',
+                                    font: { size: 14 }
+                                },
+                                beginAtZero: true
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `Price: ${context.parsed.x}, Quantity: ${context.parsed.y}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function updateElasticityChart() {
+                const newData = elasticityData[currentElasticityState];
+                elasticityChartInstance.data.datasets[0].label = newData.label;
+                elasticityChartInstance.data.datasets[0].data = newData.data;
+                elasticityChartInstance.data.datasets[0].borderColor = newData.borderColor;
+                elasticityChartInstance.data.datasets[0].backgroundColor = newData.backgroundColor;
+                elasticityChartInstance.data.datasets[0].pointBackgroundColor = newData.borderColor;
+                elasticityChartInstance.update();
+            }
+
+            if (toggleElasticityButton) {
+                toggleElasticityButton.addEventListener('click', () => {
+                    currentElasticityState = currentElasticityState === 'elastic' ? 'inelastic' : 'elastic';
+                    toggleElasticityButton.textContent = currentElasticityState === 'elastic' ? 'Show Inelastic Demand' : 'Show Elastic Demand';
+                    updateElasticityChart();
+                });
+            }
+
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.dataset.tab;
+
+                    tabButtons.forEach(btn => btn.classList.remove('active-tab'));
+                    button.classList.add('active-tab');
+
+                    tabContents.forEach(content => {
+                        if (content.id === tabId) {
+                            content.classList.add('active-tab-content');
+                        } else {
+                            content.classList.remove('active-tab-content');
+                        }
+                    });
+                });
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.content-section');
+
+            function highlightNav() {
+                let currentSection = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 80;
+                    if (window.scrollY >= sectionTop) {
+                        currentSection = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active-nav');
+                    if (link.getAttribute('href') === `#${currentSection}`) {
+                        link.classList.add('active-nav');
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', highlightNav);
+
+            const mobileNav = document.getElementById('mobile-nav');
+            if (mobileNav) {
+                mobileNav.addEventListener('change', (e) => {
+                    const targetId = e.target.value;
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 64,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            }
+            
+            initElasticityChart();
+            highlightNav();
+        });
+    </script>
+</body>
+</html>
